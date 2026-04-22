@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Cesta do Knihovny Čermáka a Staňka</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="panel">
+        <div id="header">
+            <strong>Knihovna Čermáka a Staňka</strong>
+            <span id="summary">Hledám tvoji polohu…</span>
+        </div>
+        <ol id="steps"></ol>
+    </div>
+    <div id="map"></div>
+    <button id="recenter" title="Vycentrovat">📍</button>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
