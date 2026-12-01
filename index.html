@@ -15,10 +15,18 @@
             <strong>Kde jsem</strong>
             <span id="summary">Hledám tvoji polohu…</span>
         </div>
-        <div class="field-row">
-            <input id="place-name" type="text" maxlength="60" autocomplete="off"
-                   placeholder="Název místa (nepovinné)" aria-label="Název místa">
-            <button id="share" class="button primary" type="button" disabled>Poslat odkaz</button>
+        <div class="controls">
+            <form id="search-form" class="field-row" role="search">
+                <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+                       placeholder="Hledat adresu nebo místo" aria-label="Hledat adresu nebo místo">
+                <button id="search-btn" class="button" type="submit">Hledat</button>
+            </form>
+            <ul id="results" hidden></ul>
+            <div class="field-row">
+                <input id="place-name" type="text" maxlength="60" autocomplete="off"
+                       placeholder="Název místa (nepovinné)" aria-label="Název místa">
+                <button id="share" class="button primary" type="button" disabled>Poslat odkaz</button>
+            </div>
         </div>
     </div>
     <div id="map"></div>

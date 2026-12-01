@@ -60,12 +60,16 @@ html, body {
 }
 
 /* Formulářové prvky na stránce „Kde jsem“ */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 .field-row {
     display: flex;
     gap: 8px;
 }
-
-.field-row + .field-row { margin-top: 8px; }
 
 .field-row input {
     flex: 1;
@@ -98,6 +102,29 @@ html, body {
 .button:disabled {
     opacity: 0.4;
     cursor: default;
+}
+
+/* Výsledky hledání adresy */
+#results { list-style: none; }
+
+#results button {
+    display: block;
+    width: 100%;
+    padding: 8px 4px;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text);
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+}
+
+#results small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
 }
 
 #steps {
