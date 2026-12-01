@@ -7,7 +7,7 @@ const OSRM_URL = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
 // Klíč k mapovým dlaždicím CARTO (zdarma na carto.com/basemaps/apikey).
 // Bez něj CARTO vrací jen dlaždice s vodoznakem „API KEY REQUIRED“.
 // Klíč je veřejný z povahy věci – každý ho uvidí ve zdrojáku stránky.
-const CARTO_KEY = "";
+const CARTO_KEY = "cb1_5j1e_1_3d57b83d1e902bf70b1434de";
 
 // Překlad směrů z OSRM (uturn se řeší zvlášť, nehodí se do vět typu „Zahněte …“)
 const DIRECTIONS = {
