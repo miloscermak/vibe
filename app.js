@@ -4,6 +4,11 @@ const DESTINATION = { lat: 50.107076, lon: 14.456162, name: "Knihovna Čermáka 
 // Veřejný OSRM s pěším profilem (provozuje OpenStreetMap.de)
 const OSRM_URL = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
 
+// Klíč k mapovým dlaždicím CARTO (zdarma na carto.com/basemaps/apikey).
+// Bez něj CARTO vrací jen dlaždice s vodoznakem „API KEY REQUIRED“.
+// Klíč je veřejný z povahy věci – každý ho uvidí ve zdrojáku stránky.
+const CARTO_KEY = "";
+
 // Překlad směrů z OSRM (uturn se řeší zvlášť, nehodí se do vět typu „Zahněte …“)
 const DIRECTIONS = {
     "left": "vlevo",
@@ -24,9 +29,10 @@ const recenterBtn = document.getElementById("recenter");
 // Inicializace mapy nad cílem jako fallback, než známe polohu
 const map = L.map("map", { zoomControl: false }).setView([DESTINATION.lat, DESTINATION.lon], 14);
 
-// Tmavý mapový podklad (CartoDB Dark)
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+// Tmavý mapový podklad (CARTO Dark Matter)
+if (!CARTO_KEY) console.warn("Chybí CARTO_KEY – mapa bude mít místo ulic vodoznak.");
+L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
     maxZoom: 19
 }).addTo(map);
 
