@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Kde jsem</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="panel">
+        <div id="header">
+            <strong>Kde jsem</strong>
+            <span id="summary">Hledám tvoji polohu…</span>
+        </div>
+        <div class="field-row">
+            <input id="place-name" type="text" maxlength="60" autocomplete="off"
+                   placeholder="Název místa (nepovinné)" aria-label="Název místa">
+            <button id="share" class="button primary" type="button" disabled>Poslat odkaz</button>
+        </div>
+    </div>
+    <div id="map"></div>
+    <button id="recenter" type="button" title="Moje poloha" aria-label="Použít moji polohu">📍</button>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="common.js"></script>
+    <script src="share.js"></script>
+</body>
+</html>
