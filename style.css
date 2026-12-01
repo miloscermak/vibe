@@ -192,12 +192,18 @@ html, body {
     box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.3);
 }
 
-/* Tlačítko pro vycentrování */
-#recenter {
+/* Kulatá tlačítka nad mapou vpravo dole (vycentrovat, přepočítat trasu) */
+.map-buttons {
     position: absolute;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     right: 16px;
     z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.round-button {
     width: 52px;
     height: 52px;
     border-radius: 50%;
@@ -212,7 +218,15 @@ html, body {
     justify-content: center;
 }
 
-#recenter:active { transform: scale(0.95); }
+.round-button:active { transform: scale(0.95); }
+
+.round-button:disabled { opacity: 0.5; }
+
+/* Méně důležitý řádek v hlavičce (odkazy do jiných map) */
+.hint {
+    font-size: 13px;
+    color: var(--muted);
+}
 
 /* Chybový stav */
 .error #summary { color: var(--danger); }

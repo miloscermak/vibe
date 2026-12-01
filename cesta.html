@@ -19,11 +19,18 @@
             <strong id="dest-name">Místo srazu</strong>
             <span id="summary">Hledám tvoji polohu…</span>
             <a id="create-link" href="./" hidden>Vytvořit odkaz na své místo</a>
+            <!-- Záloha, když náš routing nefunguje nebo je pohodlnější navigace v telefonu -->
+            <span id="open-in" class="hint" hidden>
+                Otevřít v <a id="google-link">Google Mapách</a> · <a id="apple-link">Apple Mapách</a>
+            </span>
         </div>
         <ol id="steps"></ol>
     </div>
     <div id="map"></div>
-    <button id="recenter" type="button" title="Vycentrovat" aria-label="Vycentrovat na moji polohu">📍</button>
+    <div class="map-buttons">
+        <button id="reroute" class="round-button" type="button" title="Přepočítat trasu" aria-label="Přepočítat trasu z mé polohy">🔄</button>
+        <button id="recenter" class="round-button" type="button" title="Vycentrovat" aria-label="Vycentrovat na moji polohu">📍</button>
+    </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

@@ -19,6 +19,7 @@ const destNameEl = document.getElementById("dest-name");
 const stepsEl = document.getElementById("steps");
 const panelEl = document.getElementById("panel");
 const recenterBtn = document.getElementById("recenter");
+const rerouteBtn = document.getElementById("reroute");
 const createLinkEl = document.getElementById("create-link");
 
 // Cíl z odkazu (null, když v odkazu nic použitelného není)
@@ -136,10 +137,10 @@ async function fetchRoute(fromLat, fromLon) {
         // Kroky musí být v panelu dřív než fitBounds, jinak se měří výška prázdného panelu
         renderSteps(route.legs[0].steps);
 
-        // Vycentruj mapu na celou trasu tak, aby nebyla schovaná pod panelem
+        // Vycentruj mapu na celou trasu tak, aby nebyla schovaná pod panelem ani pod tlačítky vpravo
         map.fitBounds(routeLine.getBounds(), {
-            padding: [40, 40],
-            paddingTopLeft: [40, panelEl.offsetHeight + 40]
+            paddingTopLeft: [40, panelEl.offsetHeight + 40],
+            paddingBottomRight: [84, 40]
         });
     } catch (err) {
         console.error(err);
@@ -196,6 +197,28 @@ recenterBtn.addEventListener("click", () => {
     }
 });
 
+// Tlačítko: přepočítej trasu z aktuální polohy (když člověk odbočí jinam nebo server předtím selhal)
+rerouteBtn.addEventListener("click", async () => {
+    if (!destination) return;
+    if (!userMarker) {
+        locate();
+        return;
+    }
+    // Během dotazu tlačítko blokujeme, ať opakované klikání nezahltí veřejný server
+    rerouteBtn.disabled = true;
+    const { lat, lng } = userMarker.getLatLng();
+    await fetchRoute(lat, lng);
+    rerouteBtn.disabled = false;
+});
+
+// Odkazy na navigaci v Google a Apple Mapách se stejným cílem, pěšky
+function showExternalMapLinks({ lat, lon }) {
+    document.getElementById("google-link").href =
+        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
+    document.getElementById("apple-link").href = `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w`;
+    document.getElementById("open-in").hidden = false;
+}
+
 // Nový odkaz otevřený v už otevřené stránce změní jen #, stránka se sama nenačte znovu
 window.addEventListener("hashchange", () => location.reload());
 
@@ -210,6 +233,7 @@ if (destination) {
     popup.textContent = name;
     L.marker([destination.lat, destination.lon], { icon: destIcon }).bindPopup(popup).addTo(map);
 
+    showExternalMapLinks(destination);
     locate();
 } else {
     setStatus("Odkaz neobsahuje cíl", true);
