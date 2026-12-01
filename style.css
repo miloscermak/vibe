@@ -1,11 +1,20 @@
+/* Barvy na jednom místě (modrá se v app.js opakuje u linie trasy) */
+:root {
+    --bg: #1a1a1a;
+    --text: #f5f5f5;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+}
+
 /* Reset a základní layout */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
     height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #1a1a1a;
-    color: #f5f5f5;
+    background: var(--bg);
+    color: var(--text);
     overflow: hidden;
 }
 
@@ -19,7 +28,8 @@ html, body {
     background: rgba(26, 26, 26, 0.96);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    padding: env(safe-area-inset-top, 12px) 16px 12px;
+    /* env() je v moderních prohlížečích 0, fallback by se nikdy nepoužil – proto součet */
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
     max-height: 45vh;
     overflow-y: auto;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
@@ -41,7 +51,7 @@ html, body {
 
 #summary {
     font-size: 13px;
-    color: #9ca3af;
+    color: var(--muted);
 }
 
 #steps {
@@ -67,7 +77,7 @@ html, body {
     top: 8px;
     width: 24px;
     height: 24px;
-    background: #3b82f6;
+    background: var(--accent);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -77,7 +87,7 @@ html, body {
 }
 
 #steps li .dist {
-    color: #9ca3af;
+    color: var(--muted);
     font-size: 12px;
     margin-left: 6px;
 }
@@ -92,17 +102,34 @@ html, body {
     background: #2a2a2a;
 }
 
+/* Markery na mapě (rozměry nastavuje Leaflet přes iconSize) */
+.dest-marker,
+.user-marker {
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+.dest-marker {
+    background: var(--danger);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.user-marker {
+    background: var(--accent);
+    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.3);
+}
+
 /* Tlačítko pro vycentrování */
 #recenter {
     position: absolute;
-    bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     right: 16px;
     z-index: 1000;
     width: 52px;
     height: 52px;
     border-radius: 50%;
     border: none;
-    background: #3b82f6;
+    background: var(--accent);
     color: white;
     font-size: 22px;
     cursor: pointer;
@@ -115,4 +142,4 @@ html, body {
 #recenter:active { transform: scale(0.95); }
 
 /* Chybový stav */
-.error #summary { color: #ef4444; }
+.error #summary { color: var(--danger); }
