@@ -1,15 +1,9 @@
-// Cíl: Knihovna Čermáka a Staňka
-const DESTINATION = { lat: 50.107076, lon: 14.456162, name: "Knihovna Čermáka a Staňka" };
+// Navigační stránka: pěší trasa z mé polohy k cíli z odkazu (cesta.html#lat,lon,název)
 
 // Veřejný OSRM s pěším profilem (provozuje OpenStreetMap.de)
 const OSRM_URL = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
 
-// Klíč k mapovým dlaždicím CARTO (zdarma na carto.com/basemaps/apikey).
-// Bez něj CARTO vrací jen dlaždice s vodoznakem „API KEY REQUIRED“.
-// Klíč je veřejný z povahy věci – každý ho uvidí ve zdrojáku stránky.
-const CARTO_KEY = "cb1_5j1e_1_3d57b83d1e902bf70b1434de";
-
-// Překlad směrů z OSRM (uturn se řeší zvlášť, nehodí se do vět typu „Zahněte …“)
+// Překlad směrů z OSRM (uturn se řeší zvlášť, nehodí se do vět typu „Zahni …“)
 const DIRECTIONS = {
     "left": "vlevo",
     "right": "vpravo",
@@ -21,40 +15,23 @@ const DIRECTIONS = {
 };
 
 // DOM reference
-const summaryEl = document.getElementById("summary");
+const destNameEl = document.getElementById("dest-name");
 const stepsEl = document.getElementById("steps");
 const panelEl = document.getElementById("panel");
 const recenterBtn = document.getElementById("recenter");
+const createLinkEl = document.getElementById("create-link");
 
-// Inicializace mapy nad cílem jako fallback, než známe polohu
-const map = L.map("map", { zoomControl: false }).setView([DESTINATION.lat, DESTINATION.lon], 14);
+// Cíl z odkazu (null, když v odkazu nic použitelného není)
+const destination = parseRouteLink(location.hash);
 
-// Tmavý mapový podklad (CARTO Dark Matter)
-if (!CARTO_KEY) console.warn("Chybí CARTO_KEY – mapa bude mít místo ulic vodoznak.");
-L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    maxZoom: 19
-}).addTo(map);
-
-L.control.zoom({ position: "bottomleft" }).addTo(map);
-
-// Vzhled markerů je ve style.css (.dest-marker, .user-marker)
-const destIcon = L.divIcon({ className: "dest-marker", iconSize: [20, 20] });
-const userIcon = L.divIcon({ className: "user-marker", iconSize: [18, 18] });
-
-L.marker([DESTINATION.lat, DESTINATION.lon], { icon: destIcon })
-    .bindPopup(DESTINATION.name)
-    .addTo(map);
+// Bez cíle ukážeme Evropu, s cílem rovnou okolí cíle
+const map = destination
+    ? createMap([destination.lat, destination.lon], 14)
+    : createMap([50, 10], 4);
 
 let userMarker = null;
 let routeLine = null;
 let watchId = null;
-
-// Text v hlavičce; chybový stav se musí i shodit, jinak by zůstal červený po úspěšném pokusu
-function setStatus(text, isError = false) {
-    summaryEl.textContent = text;
-    document.body.classList.toggle("error", isError);
-}
 
 // Vykreslí pozici uživatele
 function showUser(lat, lon) {
@@ -71,26 +48,26 @@ function translateStep(step) {
     const dir = DIRECTIONS[modifier] || "";
     const onStreet = step.name ? ` na ulici ${step.name}` : "";
 
-    if (type === "depart") return `Vyjděte${onStreet}`;
-    if (type === "arrive") return "Jste v cíli";
-    if (modifier === "uturn") return `Otočte se${onStreet}`;
+    if (type === "depart") return `Vyjdi${onStreet}`;
+    if (type === "arrive") return "Jsi v cíli";
+    if (modifier === "uturn") return `Otoč se${onStreet}`;
 
     switch (type) {
         case "turn":
         case "roundabout turn":
-            return modifier === "straight" ? `Pokračujte rovně${onStreet}` : `Zahněte ${dir}${onStreet}`;
-        case "merge": return `Připojte se ${dir}${onStreet}`;
+            return modifier === "straight" ? `Pokračuj rovně${onStreet}` : `Zahni ${dir}${onStreet}`;
+        case "merge": return `Připoj se ${dir}${onStreet}`;
         case "roundabout":
         case "rotary":
             return exit
-                ? `Na kruhovém objezdu použijte ${exit}. výjezd${onStreet}`
-                : `Na kruhovém objezdu odbočte ${dir}${onStreet}`;
+                ? `Na kruhovém objezdu použij ${exit}. výjezd${onStreet}`
+                : `Na kruhovém objezdu odboč ${dir}${onStreet}`;
         case "exit roundabout":
-        case "exit rotary": return `Opusťte kruhový objezd${onStreet}`;
-        case "fork": return `Na rozcestí se dejte ${dir}${onStreet}`;
-        case "end of road": return `Na konci ulice zahněte ${dir}${onStreet}`;
+        case "exit rotary": return `Opusť kruhový objezd${onStreet}`;
+        case "fork": return `Na rozcestí se dej ${dir}${onStreet}`;
+        case "end of road": return `Na konci ulice zahni ${dir}${onStreet}`;
         // continue, new name, notification a další méně časté typy
-        default: return `Pokračujte ${dir || "rovně"}${onStreet}`;
+        default: return `Pokračuj ${dir || "rovně"}${onStreet}`;
     }
 }
 
@@ -129,7 +106,7 @@ function renderSteps(steps) {
 // Načte trasu z OSRM a vykreslí ji
 async function fetchRoute(fromLat, fromLon) {
     setStatus("Plánuji trasu…");
-    const url = `${OSRM_URL}/${fromLon},${fromLat};${DESTINATION.lon},${DESTINATION.lat}?overview=full&geometries=geojson&steps=true`;
+    const url = `${OSRM_URL}/${fromLon},${fromLat};${destination.lon},${destination.lat}?overview=full&geometries=geojson&steps=true`;
 
     try {
         const res = await fetch(url).catch(() => {
@@ -199,7 +176,7 @@ function locate() {
         },
         err => {
             const msgs = {
-                1: "Nepovolil jsi přístup k poloze",
+                1: "Přístup k poloze není povolený",
                 2: "Polohu se nedaří určit",
                 3: "Vyhledávání polohy vypršelo"
             };
@@ -211,6 +188,7 @@ function locate() {
 
 // Tlačítko: vycentruj na uživatele
 recenterBtn.addEventListener("click", () => {
+    if (!destination) return;
     if (userMarker) {
         map.setView(userMarker.getLatLng(), 17);
     } else {
@@ -218,5 +196,22 @@ recenterBtn.addEventListener("click", () => {
     }
 });
 
+// Nový odkaz otevřený v už otevřené stránce změní jen #, stránka se sama nenačte znovu
+window.addEventListener("hashchange", () => location.reload());
+
 // Spuštění
-locate();
+if (destination) {
+    const name = destination.name || "Místo srazu";
+    destNameEl.textContent = name;
+    document.title = `Cesta: ${name}`;
+
+    // Název je z odkazu, proto jako text, ne jako HTML
+    const popup = document.createElement("span");
+    popup.textContent = name;
+    L.marker([destination.lat, destination.lon], { icon: destIcon }).bindPopup(popup).addTo(map);
+
+    locate();
+} else {
+    setStatus("Odkaz neobsahuje cíl", true);
+    createLinkEl.hidden = false;
+}

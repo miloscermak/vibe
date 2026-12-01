@@ -54,6 +54,11 @@ html, body {
     color: var(--muted);
 }
 
+#panel a {
+    color: var(--accent);
+    font-size: 13px;
+}
+
 #steps {
     list-style: none;
     counter-reset: step;
